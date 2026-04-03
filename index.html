@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Toilettes de Paris</title>
+    <link rel="stylesheet" href="src\style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">🚻</span>
+          <div>
+            <h1>Les toilettes publique</h1>
+            <p class="subtitle">Paris · Open Data</p>
+          </div>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="Rechercher un arrondissement, une rue…" />
+          <button id="searchBtn">Rechercher</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div id="loader" class="loader">
+        <div class="spinner"></div>
+        <p>Chargement des données…</p>
+      </div>
+
+      <div id="error" class="error hidden">
+        <span>⚠️</span>
+        <p>Impossible de charger les données. Vérifiez votre connexion et réessayez.</p>
+        <button id="retryBtn">Réessayer</button>
+      </div>
+
+      <div id="results-info" class="results-info hidden"></div>
+
+      <div id="cards-container" class="cards-container"></div>
+
+      <div id="load-more-container" class="load-more-container hidden">
+        <button id="loadMoreBtn">Charger plus</button>
+      </div>
+    </main>
+  </body>
+  <script type="module" src="src\main.js"></script>
+</html>

@@ -1,0 +1,405 @@
+/* ===== VARIABLES =====
+   on définit ici toutes les couleurs et valeurs qu'on réutilise partout
+   comme ça si on veut changer une couleur, on le fait qu'à un seul endroit */
+:root {
+  --bg: #f5f0e8;           /* couleur de fond de la page */
+  --card-bg: #fffdf7;      /* couleur de fond des cartes */
+  --accent: #d4501a;       /* couleur principale (orange/rouge) pour les boutons */
+  --accent-dark: #a83a10;  /* version plus foncée pour le hover */
+  --text: #1a1a1a;         /* couleur du texte principal */
+  --text-muted: #7a7060;   /* couleur du texte secondaire (moins important) */
+  --border: #ddd8cc;       /* couleur des bordures */
+  --open-color: #2a7a4b;   /* vert pour "En service" */
+  --closed-color: #c0392b; /* rouge pour "Hors service" */
+  --radius: 12px;          /* arrondi des coins des cartes */
+  --shadow: 0 2px 16px rgba(0,0,0,0.08); /* ombre légère sous les cartes */
+}
+
+/* ===== RESET =====
+   on remet à zéro les marges et paddings par défaut du navigateur
+   comme ça tout le monde part du même point */
+*, *::before, *::after {
+  box-sizing: border-box; /* la taille inclut le padding et la bordure */
+  margin: 0;
+  padding: 0;
+}
+
+/* style de base pour toute la page */
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh; /* la page fait au minimum toute la hauteur de l'écran */
+}
+
+/* ===== HEADER =====
+   la barre en haut avec le titre et la recherche */
+header {
+  background: var(--text); /* fond noir */
+  padding: 1.5rem 2rem;
+  position: sticky; /* reste collé en haut quand on scroll */
+  top: 0;
+  z-index: 100; /* passe au dessus des autres éléments */
+  box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+}
+
+/* on centre le contenu du header et on limite sa largeur */
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;          /* flexbox pour aligner logo et recherche côte à côte */
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;        /* si l'écran est trop petit, ça passe à la ligne */
+}
+
+/* le logo à gauche (icône + texte) */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0; /* le logo ne rétrécit pas */
+}
+
+.logo-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.logo h1 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  color: #fff;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+/* le petit texte "Paris · Open Data" sous le titre */
+.subtitle {
+  font-size: 0.7rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 300;
+}
+
+/* ===== BARRE DE RECHERCHE ===== */
+.search-bar {
+  display: flex;
+  flex: 1;          /* prend tout l'espace disponible */
+  gap: 0.5rem;
+  min-width: 280px;
+}
+
+/* le champ de texte */
+.search-bar input {
+  flex: 1;
+  padding: 0.65rem 1rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  background: rgba(255,255,255,0.1); /* blanc transparent sur fond noir */
+  color: #fff;
+  outline: none;
+  transition: background 0.2s, border-color 0.2s; /* animation douce au focus */
+}
+
+/* texte grisé quand le champ est vide */
+.search-bar input::placeholder {
+  color: rgba(255,255,255,0.4);
+}
+
+/* quand on clique sur le champ, il devient un peu plus visible */
+.search-bar input:focus {
+  background: rgba(255,255,255,0.15);
+  border-color: var(--accent);
+}
+
+/* le bouton "Rechercher" */
+.search-bar button {
+  padding: 0.65rem 1.3rem;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap; /* le texte ne passe pas à la ligne */
+}
+
+/* quand on survole le bouton, il devient plus foncé */
+.search-bar button:hover {
+  background: var(--accent-dark);
+}
+
+/* quand on clique, il rétrécit légèrement pour simuler un "vrai clic" */
+.search-bar button:active {
+  transform: scale(0.97);
+}
+
+/* ===== CONTENU PRINCIPAL ===== */
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+/* ===== LOADER (animation de chargement) =====
+   affiché pendant qu'on attend la réponse de l'API */
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 5rem 0;
+  color: var(--text-muted);
+}
+
+/* le cercle qui tourne */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent); /* seulement le haut est coloré, ce qui crée l'effet de rotation */
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite; /* tourne en boucle */
+}
+
+/* l'animation de rotation */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== MESSAGE D'ERREUR =====
+   affiché si l'API ne répond pas */
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 4rem 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.error span { font-size: 2.5rem; } /* le gros emoji ⚠️ */
+
+.error button {
+  padding: 0.6rem 1.5rem;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.error button:hover { background: var(--accent-dark); }
+
+/* ===== TEXTE D'INFO =====
+   le petit texte "617 sanisettes au total — 20 affichées" */
+.results-info {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+/* ===== GRILLE DE CARTES =====
+   on utilise CSS Grid pour afficher les cartes en colonnes
+   auto-fill = autant de colonnes que possible
+   minmax(300px, 1fr) = chaque colonne fait au minimum 300px */
+.cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+/* ===== UNE CARTE ===== */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column; /* les éléments s'empilent verticalement */
+  gap: 0.75rem;
+  animation: fadeIn 0.3s ease both; /* apparition animée */
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* quand on survole une carte, elle se lève légèrement */
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+/* animation d'apparition : les cartes arrivent du bas */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* en-tête de la carte : adresse à gauche, badge à droite */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* l'adresse en gras */
+.card-address {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  flex: 1; /* prend tout l'espace dispo à gauche */
+}
+
+/* texte affiché quand une donnée est absente */
+.card-address span.no-data {
+  color: var(--text-muted);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ===== BADGE "En service" / "Hors service" ===== */
+.badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 20px; /* complètement arrondi = forme pilule */
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0; /* le badge ne rétrécit pas */
+}
+
+/* badge vert pour "En service" */
+.badge.open {
+  background: #d4edda;
+  color: var(--open-color);
+}
+
+/* badge rouge pour "Hors service" */
+.badge.closed {
+  background: #fde8e8;
+  color: var(--closed-color);
+}
+
+/* les petites infos sous l'adresse (type, etc.) */
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.card-meta span {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* ===== SECTION "VOIR PLUS" ===== */
+.card-description {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* le contenu caché par défaut (display: none) */
+.desc-content {
+  display: none;
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border); /* petite ligne de séparation */
+  animation: fadeIn 0.2s ease; /* apparition animée quand on ouvre */
+}
+
+/* quand on ajoute la classe "visible" via JS, le contenu s'affiche */
+.desc-content.visible {
+  display: block;
+}
+
+/* le bouton "Voir plus" / "Voir moins" */
+.toggle-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  align-self: flex-start;
+}
+
+/* au survol, le bouton se remplit */
+.toggle-btn:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* ===== BOUTON "CHARGER PLUS" ===== */
+.load-more-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+.load-more-container button {
+  padding: 0.85rem 2.5rem;
+  background: var(--text);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.load-more-container button:hover {
+  background: var(--accent);
+}
+
+.load-more-container button:active {
+  transform: scale(0.97);
+}
+
+/* ===== CLASSE UTILITAIRE =====
+   .hidden permet de cacher n'importe quel élément depuis le JS */
+.hidden {
+  display: none !important; /* !important pour être sûr que ça écrase les autres styles */
+}
+
+/* ===== RESPONSIVE =====
+   sur mobile (écran < 640px), on adapte la mise en page */
+@media (max-width: 640px) {
+  header { padding: 1rem; }
+
+  /* le logo et la recherche passent en colonne au lieu d'être côte à côte */
+  .header-inner { flex-direction: column; align-items: stretch; gap: 1rem; }
+
+  .search-bar { min-width: unset; }
+
+  /* une seule colonne de cartes sur mobile */
+  .cards-container { grid-template-columns: 1fr; }
+
+  main { padding: 1.25rem 1rem 3rem; }
+}
